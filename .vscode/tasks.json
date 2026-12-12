@@ -1,0 +1,41 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "build",
+                "${workspaceFolder}/CleanArchitecture.sln",
+                "/property:GenerateFullPaths=true",
+                "/consoleloggerparameters:NoSummary"
+            ],
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "run",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "run",
+                "--project", "${workspaceFolder}/Web/Web.csproj",
+                "--launch-profile", "OnionArchitecutre.Web"
+            ],
+            "problemMatcher": "$msCompile"
+        },
+        {
+            "label": "watch",
+            "type": "process",
+            "command": "dotnet",
+            "args": [
+                "watch", "run",
+                "--project", "${workspaceFolder}/Web/Web.csproj",
+                "--launch-profile", "OnionArchitecutre.Web"
+            ],
+            "isBackground": true,
+            "problemMatcher": "$msCompile"
+        }
+    ]
+}

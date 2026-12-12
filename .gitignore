@@ -354,3 +354,6 @@ MigrationBackup/
 
 # Volume data
 db/
+# macOS / IDE
+.DS_Store
+.idea/
