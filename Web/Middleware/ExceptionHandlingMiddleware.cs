@@ -11,6 +11,8 @@ namespace Web.Middleware;
 
 internal sealed class ExceptionHandlingMiddleware : IMiddleware
 {
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
     private readonly ILogger<ExceptionHandlingMiddleware> _logger;
 
     public ExceptionHandlingMiddleware(ILogger<ExceptionHandlingMiddleware> logger) => _logger = logger;
@@ -21,24 +23,41 @@ internal sealed class ExceptionHandlingMiddleware : IMiddleware
         {
             await next(context);
         }
-        catch (Exception e)
+        catch (Exception exception)
         {
-            _logger.LogError(e, e.Message);
+            if (exception is BadRequestException or NotFoundException)
+            {
+                _logger.LogInformation("Request failed: {Message}", exception.Message);
+            }
+            else
+            {
+                _logger.LogError(
+                    exception,
+                    "Unhandled exception while processing {Method} {Path}",
+                    context.Request.Method,
+                    context.Request.Path);
+            }
 
-            await HandleExceptionAsync(context, e);
+            if (context.Response.HasStarted)
+            {
+                throw;
+            }
+
+            await HandleExceptionAsync(context, exception);
         }
     }
 
     private static async Task HandleExceptionAsync(HttpContext httpContext, Exception exception)
     {
-        httpContext.Response.ContentType = "application/json";
-
-        httpContext.Response.StatusCode = exception switch
+        var statusCode = exception switch
         {
             BadRequestException or ValidationException => StatusCodes.Status400BadRequest,
             NotFoundException => StatusCodes.Status404NotFound,
             _ => StatusCodes.Status500InternalServerError
         };
+
+        httpContext.Response.ContentType = "application/json";
+        httpContext.Response.StatusCode = statusCode;
 
         var errors = Array.Empty<ApiError>();
 
@@ -51,14 +70,18 @@ internal sealed class ExceptionHandlingMiddleware : IMiddleware
                 .ToArray();
         }
 
+        var message = exception is BadRequestException or NotFoundException
+            ? exception.Message
+            : "An unexpected error occurred.";
+
         var response = new
         {
-            status = httpContext.Response.StatusCode,
-            message = exception.Message,
+            status = statusCode,
+            message,
             errors
         };
 
-        await httpContext.Response.WriteAsync(JsonSerializer.Serialize(response));
+        await httpContext.Response.WriteAsync(JsonSerializer.Serialize(response, JsonOptions));
     }
 
     private record ApiError(string PropertyName, string ErrorMessage);

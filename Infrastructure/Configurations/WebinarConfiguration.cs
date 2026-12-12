@@ -12,7 +12,7 @@ internal sealed class WebinarConfiguration : IEntityTypeConfiguration<Webinar>
 
         builder.HasKey(webinar => webinar.Id);
 
-        builder.Property(webinar => webinar.Name).HasMaxLength(100);
+        builder.Property(webinar => webinar.Name).HasMaxLength(Webinar.NameMaxLength);
 
         builder.Property(webinar => webinar.ScheduledOn)
             .HasColumnType("timestamp without time zone")

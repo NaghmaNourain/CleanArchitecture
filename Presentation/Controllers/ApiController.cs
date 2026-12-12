@@ -16,5 +16,5 @@ public abstract class ApiController : ControllerBase
     /// <summary>
     /// Gets the sender.
     /// </summary>
-    protected ISender Sender => _sender ??= HttpContext.RequestServices.GetService<ISender>();
+    protected ISender Sender => _sender ??= HttpContext.RequestServices.GetRequiredService<ISender>();
 }

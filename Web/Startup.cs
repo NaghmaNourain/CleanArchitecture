@@ -1,6 +1,7 @@
 using System;
 using System.Data;
 using System.IO;
+using Application.Behaviors;
 using Domain.Abstractions;
 using FluentValidation;
 using Infrastructure;
@@ -32,7 +33,11 @@ public class Startup
 
         var applicationAssembly = typeof(Application.AssemblyReference).Assembly;
 
-        services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(applicationAssembly));
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(applicationAssembly);
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
 
         services.AddValidatorsFromAssembly(applicationAssembly);
 

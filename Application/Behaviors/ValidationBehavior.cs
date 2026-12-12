@@ -2,7 +2,6 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using Application.Abstractions.Messaging;
 using FluentValidation;
 using MediatR;
 using ValidationException = Application.Exceptions.ValidationException;
@@ -10,7 +9,7 @@ using ValidationException = Application.Exceptions.ValidationException;
 namespace Application.Behaviors;
 
 public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : class, ICommand<TResponse>
+    where TRequest : notnull
 {
     private readonly IEnumerable<IValidator<TRequest>> _validators;
 
@@ -28,8 +27,10 @@ public sealed class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<
 
         var context = new ValidationContext<TRequest>(request);
 
-        var errorsDictionary = _validators
-            .Select(x => x.Validate(context))
+        var validationResults = await Task.WhenAll(
+            _validators.Select(validator => validator.ValidateAsync(context, cancellationToken)));
+
+        var errorsDictionary = validationResults
             .SelectMany(x => x.Errors)
             .Where(x => x != null)
             .GroupBy(

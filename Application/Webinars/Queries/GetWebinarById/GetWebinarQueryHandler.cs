@@ -19,9 +19,12 @@ internal sealed class GetWebinarQueryHandler : IQueryHandler<GetWebinarByIdQuery
     {
         const string sql = @"SELECT * FROM ""Webinars"" WHERE ""Id"" = @WebinarId";
 
-        var webinar = await _dbConnection.QueryFirstOrDefaultAsync<WebinarResponse>(
+        var command = new CommandDefinition(
             sql,
-            new { request.WebinarId });
+            new { request.WebinarId },
+            cancellationToken: cancellationToken);
+
+        var webinar = await _dbConnection.QueryFirstOrDefaultAsync<WebinarResponse>(command);
 
         if (webinar is null)
         {

@@ -5,6 +5,8 @@ namespace Domain.Entities;
 
 public sealed class Webinar : Entity
 {
+    public const int NameMaxLength = 100;
+
     public Webinar(Guid id, string name, DateTime scheduledOn)
         : base(id)
     {
